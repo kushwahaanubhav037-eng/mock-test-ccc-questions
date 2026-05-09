@@ -2,116 +2,318 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <title>CCC Student Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LRK Computer Institute - Online Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --p: #0ea5e9; --s: #0284c7; --bg: #f0f9ff; }
-        body { font-family: 'Poppins', sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
-        .box { max-width: 700px; width: 100%; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
-        .login-input { width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #e0f2fe; border-radius: 12px; }
-        .opt { background: #f8fafc; border: 2px solid #e2e8f0; padding: 15px; margin: 10px 0; border-radius: 12px; cursor: pointer; transition: 0.2s; }
-        .opt:hover { border-color: var(--p); background: #f0f9ff; }
-        .selected { background: var(--p) !important; color: white; border-color: var(--p); }
-        .correct { color: #10b981; font-weight: bold; }
-        .wrong { color: #ef4444; font-weight: bold; }
-        #quiz, #result { display: none; }
+        :root {
+            --primary: #4f46e5;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --dark: #0f172a;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 0;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* Professional Header / Logo Section */
+        .inst-header {
+            background: linear-gradient(135deg, var(--dark) 0%, #1e293b 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .inst-logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin: 0;
+            background: linear-gradient(to right, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .inst-loc {
+            font-size: 1rem;
+            color: #94a3b8;
+            margin-top: 5px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: -40px auto 40px;
+            padding: 0 20px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        /* Pro Inputs & Buttons */
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; color: #475569; }
+        
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            outline: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); background: #4338ca; }
+        .btn-primary:active { transform: scale(0.98); }
+
+        /* Verification Step Style */
+        .verify-badge {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px dashed var(--accent);
+            text-align: center;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        /* Quiz UI */
+        #quiz-box, #verify-box, #result-box { display: none; }
+        .q-meta { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: 600; color: var(--primary); }
+        .q-text { font-size: 1.4rem; line-height: 1.5; margin-bottom: 30px; color: var(--dark); font-weight: 600; }
+        
+        .option {
+            background: #fff;
+            border: 2px solid #f1f5f9;
+            padding: 18px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .option:hover { border-color: var(--accent); background: #f0f9ff; }
+        .selected { background: var(--primary) !important; color: white; border-color: var(--primary); box-shadow: 0 5px 15px rgba(79, 70, 229, 0.2); }
+
+        /* Results Analysis */
+        .analysis-card { padding: 20px; border-radius: 15px; margin-bottom: 15px; background: #fff; border: 1px solid #eee; border-left: 6px solid #ccc; }
+        .is-correct { border-left-color: var(--success); background: #f0fdf4; }
+        .is-wrong { border-left-color: var(--danger); background: #fef2f2; }
     </style>
 </head>
 <body>
-    <div class="box">
-        <div id="login">
-            <h2 style="text-align:center; color:var(--p);">Student Exam Login</h2>
-            <input type="text" id="sName" class="login-input" placeholder="Enter Full Name">
-            <input type="text" id="sPhone" class="login-input" placeholder="Enter Phone Number">
-            <button onclick="startTest()" style="width:100%; padding:15px; background:var(--p); color:white; border:none; border-radius:12px; cursor:pointer;">Start Test Now</button>
-        </div>
 
-        <div id="quiz">
-            <div style="display:flex; justify-content:space-between; font-weight:bold;">
-                <span id="timer">Time: 10:00</span>
-                <span id="qCount"></span>
+<header class="inst-header">
+    <h1 class="inst-logo">LRK COMPUTER INSTITUTE</h1>
+    <div class="inst-loc">Mihinpurwa, Bahraich (UP)</div>
+</header>
+
+<div class="container">
+    <div class="glass-card">
+        
+        <div id="login-box">
+            <h2 style="margin-top:0;">Student Registration</h2>
+            <div class="form-group">
+                <label>Student Full Name</label>
+                <input type="text" id="name" placeholder="Rahul Kushwaha">
             </div>
-            <h3 id="questionBox" style="margin-top:30px;"></h3>
-            <div id="optionsBox"></div>
-            <button onclick="nextQ()" id="nextBtn" style="margin-top:20px; padding:10px 30px; background:var(--p); color:white; border:none; border-radius:8px; cursor:pointer;">Next</button>
+            <div class="form-group">
+                <label>Active Phone Number</label>
+                <input type="tel" id="phone" placeholder="98XXXXXXXX">
+            </div>
+            <button class="btn btn-primary" onclick="requestOTP()">Next: Verification</button>
         </div>
 
-        <div id="result">
-            <h2 style="text-align:center;">Test Result Analysis</h2>
-            <div id="scoreBoard" style="text-align:center; font-size:1.5rem; font-weight:bold; color:var(--p);"></div>
-            <p id="timeInfo" style="text-align:center;"></p>
+        <div id="verify-box">
+            <h2>Verify Identity</h2>
+            <div class="verify-badge">
+                A verification code has been sent to your phone. <br>
+                (For Demo: Use Code <strong>1234</strong>)
+            </div>
+            <div class="form-group">
+                <label>Enter 4-Digit Code</label>
+                <input type="number" id="otpInput" placeholder="0000">
+            </div>
+            <button class="btn btn-primary" onclick="verifyAndStart()">Verify & Start Test</button>
+        </div>
+
+        <div id="quiz-box">
+            <div class="q-meta">
+                <span id="timer">⏱️ 10:00</span>
+                <span id="prog">Q 1/0</span>
+            </div>
+            <div class="q-text" id="q-body">Loading...</div>
+            <div id="options-area"></div>
+            <button class="btn btn-primary" id="next-btn" onclick="handleNext()" style="margin-top:20px;">Next Question →</button>
+        </div>
+
+        <div id="result-box" style="text-align:center;">
+            <div style="font-size: 1.2rem; font-weight: 600; color: var(--primary);">Exam Summary</div>
+            <h1 id="score-display" style="font-size: 4rem; margin: 10px 0;">0/0</h1>
+            <p id="time-taken" style="color: #64748b; margin-bottom: 30px;"></p>
             <hr>
-            <div id="review"></div>
+            <h3 style="text-align:left;">Question-wise Analysis:</h3>
+            <div id="analysis-list"></div>
+            <button class="btn btn-primary" onclick="location.reload()" style="background:var(--success); margin-top:20px;">Exit & Finish</button>
         </div>
+
     </div>
+</div>
 
-    <script>
-        let qs = JSON.parse(localStorage.getItem('ccc_qs')) || [];
-        let cur = 0, score = 0, userAns = [], stuData = {}, startTime, timer;
+<script>
+    // Variables
+    let allQuestions = JSON.parse(localStorage.getItem('ccc_qs')) || [];
+    let cur = 0, score = 0, stu = {}, selected = null, startTime, timer;
+    let studentAns = [];
 
-        function startTest() {
-            const name = document.getElementById('sName').value;
-            const phone = document.getElementById('sPhone').value;
-            if(!name || !phone) return alert("Fill details!");
-            stuData = { name, phone, loginTime: new Date().toLocaleString() };
-            document.getElementById('login').style.display = 'none';
-            document.getElementById('quiz').style.display = 'block';
-            startTime = Date.now();
-            loadQ(); startTimer();
+    // Verification Logic (Fixed Hole)
+    function requestOTP() {
+        const n = document.getElementById('name').value;
+        const p = document.getElementById('phone').value;
+        if(n.length < 3 || p.length < 10) return alert("Please enter valid Name and 10-digit Phone!");
+        
+        stu = { name: n, phone: p };
+        document.getElementById('login-box').style.display = 'none';
+        document.getElementById('verify-box').style.display = 'block';
+    }
+
+    function verifyAndStart() {
+        const otp = document.getElementById('otpInput').value;
+        if(otp === "1234") { // Mock Verification
+            document.getElementById('verify-box').style.display = 'none';
+            document.getElementById('quiz-box').style.display = 'block';
+            startExam();
+        } else {
+            alert("Invalid Verification Code!");
         }
+    }
 
-        function loadQ() {
-            if(cur >= qs.length) return endTest();
-            const q = qs[cur];
-            document.getElementById('qCount').innerText = `Q ${cur+1}/${qs.length}`;
-            document.getElementById('questionBox').innerText = q.q;
-            const box = document.getElementById('optionsBox');
-            box.innerHTML = "";
-            ['A','B','C','D'].forEach(o => {
-                const d = document.createElement('div');
-                d.className = 'opt'; d.innerText = `${o}: ${q[o.toLowerCase()] || q['op'+o]}`;
-                d.onclick = () => { document.querySelectorAll('.opt').forEach(e=>e.classList.remove('selected')); d.classList.add('selected'); userAns[cur] = o; };
-                box.appendChild(d);
-            });
-        }
+    function startExam() {
+        if(allQuestions.length === 0) return alert("No questions found in Database!");
+        startTime = Date.now();
+        renderQ();
+        startTimer();
+    }
 
-        function nextQ() { if(!userAns[cur]) return alert("Select answer!"); cur++; loadQ(); }
+    function renderQ() {
+        const q = allQuestions[cur];
+        document.getElementById('prog').innerText = `Q ${cur+1} / ${allQuestions.length}`;
+        document.getElementById('q-body').innerText = q.q;
+        const area = document.getElementById('options-area');
+        area.innerHTML = "";
+        selected = null;
 
-        function endTest() {
-            clearInterval(timer);
-            const duration = Math.floor((Date.now() - startTime)/1000);
-            const res = { ...stuData, score: 0, duration: `${Math.floor(duration/60)}m ${duration%60}s`, date: new Date().toLocaleString() };
-            
-            let html = "";
-            qs.forEach((q, i) => {
-                const isCorrect = userAns[i] === q.ans;
-                if(isCorrect) res.score++;
-                html += `<div style="margin-bottom:15px; padding:10px; border-bottom:1px solid #eee;">
-                    <b>Q${i+1}: ${q.q}</b><br>
-                    Your: <span class="${isCorrect?'correct':'wrong'}">${userAns[i]}</span> | Correct: <span class="correct">${q.ans}</span>
-                </div>`;
-            });
-            
-            // Save to Tracker
-            let logs = JSON.parse(localStorage.getItem('ccc_logs')) || [];
-            res.scoreStr = `${res.score}/${qs.length}`;
-            logs.push(res);
-            localStorage.setItem('ccc_logs', JSON.stringify(logs));
+        ['A','B','C','D'].forEach(o => {
+            const optVal = q[o.toLowerCase()] || q['op'+o];
+            if(optVal) {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerText = `${o}. ${optVal}`;
+                div.onclick = () => {
+                    document.querySelectorAll('.option').forEach(e => e.classList.remove('selected'));
+                    div.classList.add('selected');
+                    selected = o;
+                };
+                area.appendChild(div);
+            }
+        });
+    }
 
-            document.getElementById('quiz').style.display = 'none';
-            document.getElementById('result').style.display = 'block';
-            document.getElementById('scoreBoard').innerText = `Your Score: ${res.scoreStr}`;
-            document.getElementById('timeInfo').innerText = `Time Taken: ${res.duration}`;
-            document.getElementById('review').innerHTML = html;
-        }
+    function handleNext() {
+        if(!selected) return alert("Please select an answer!");
+        studentAns[cur] = selected;
+        if(selected === allQuestions[cur].ans) score++;
+        
+        cur++;
+        if(cur < allQuestions.length) renderQ(); else finishExam();
+    }
 
-        function startTimer() {
-            let left = 600;
-            timer = setInterval(() => {
-                let m = Math.floor(left/60), s = left%60;
-                document.getElementById('timer').innerText = `Time: ${m}:${s<10?'0':''}${s}`;
-                if(left-- <= 0) endTest();
-            }, 1000);
-        }
-    </script>
+    function startTimer() {
+        let timeLeft = 600;
+        timer = setInterval(() => {
+            let m = Math.floor(timeLeft/60), s = timeLeft%60;
+            document.getElementById('timer').innerText = `⏱️ ${m}:${s<10?'0':''}${s}`;
+            if(timeLeft-- <= 0) finishExam();
+        }, 1000);
+    }
+
+    function finishExam() {
+        clearInterval(timer);
+        const duration = Math.floor((Date.now() - startTime)/1000);
+        const timeStr = `${Math.floor(duration/60)}m ${duration%60}s`;
+
+        // Save Results to Logs for Tracker
+        let logs = JSON.parse(localStorage.getItem('ccc_logs')) || [];
+        logs.push({
+            name: stu.name,
+            phone: stu.phone,
+            score: `${score}/${allQuestions.length}`,
+            duration: timeStr,
+            date: new Date().toLocaleString()
+        });
+        localStorage.setItem('ccc_logs', JSON.stringify(logs));
+
+        // Show Results Analysis
+        document.getElementById('quiz-box').style.display = 'none';
+        document.getElementById('result-box').style.display = 'block';
+        document.getElementById('score-display').innerText = `${score}/${allQuestions.length}`;
+        document.getElementById('time-taken').innerText = `Total Time Taken: ${timeStr}`;
+
+        const analysisArea = document.getElementById('analysis-list');
+        allQuestions.forEach((q, i) => {
+            const correct = (studentAns[i] === q.ans);
+            analysisArea.innerHTML += `
+                <div class="analysis-card ${correct ? 'is-correct' : 'is-wrong'}">
+                    <strong>Q${i+1}: ${q.q}</strong><br>
+                    <small>Your Answer: ${studentAns[i] || 'Skipped'} | Correct: ${q.ans}</small>
+                </div>
+            `;
+        });
+    }
+</script>
+
 </body>
 </html>
